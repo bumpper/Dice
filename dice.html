@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Virtual 3D Dice Roller — Roll 1–5 Dice Online</title>
+
+<!-- Enhanced Meta Tags -->
+<meta name="rating" content="general" />
+<meta name="description" content="Roll 1–5 virtual 3D dice online with realistic physics. Shake to roll on mobile, drag dice, and get the total instantly. Free — for board games, RPGs, decisions and divination." />
+<meta name="keywords" content="dice roller, virtual dice, 3D dice, online dice, dice simulator, roll dice online, board game dice, RPG dice, tabletop dice, shake to roll dice, dice for divination" />
+<meta name="author" content="Radius.Center" />
+<meta name="distribution" content="Global" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+
+<!-- Canonical URL -->
+<link rel="canonical" href="https://radius.center/dice/dice.html">
+
+<!-- Open Graph Meta Tags -->
+<meta property="og:title" content="Virtual 3D Dice Roller — Roll 1–5 Dice Online">
+<meta property="og:description" content="Roll 1–5 physics-animated 3D dice online. Shake to roll on mobile, drag dice, and get the instant total — free, for games and divination.">
+<meta property="og:url" content="https://radius.center/dice/dice.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Radius.Center">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://radius.center/dice/favicon.png">
+<meta property="og:image:width" content="442">
+<meta property="og:image:height" content="442">
+<meta property="og:image:alt" content="Virtual 3D dice table logo">
+
+<!-- Twitter Card Meta Tags -->
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Virtual 3D Dice Roller — Roll 1–5 Dice Online">
+<meta name="twitter:description" content="Physics-animated 3D dice: shake to roll, drag dice, instant totals. Free, for games and divination.">
+<meta name="twitter:image" content="https://radius.center/dice/favicon.png">
+
+<!-- Language and Hreflang -->
+<meta name="language" content="en">
+<link rel="alternate" hreflang="en" href="https://radius.center/dice/dice.html">
+
+<!-- Structured Data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Virtual 3D Dice Roller",
+  "description": "Online dice simulator with realistic 3D physics for gaming, decisions, and divination",
+  "url": "https://radius.center/dice/dice.html",
+  "image": "https://radius.center/dice/favicon.png",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Web Browser",
+  "browserRequirements": "Requires JavaScript and WebGL; runs in modern browsers.",
+  "isAccessibleForFree": true,
+  "featureList": [
+    "Roll 1 to 5 dice",
+    "Physics-based 3D dice animation",
+    "Shake to roll on phones and tablets",
+    "Drag dice around the table",
+    "Instant totals",
+    "Light and dark dice",
+    "Sound effects"
+  ],
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "creator": {
+    "@type": "Organization",
+    "name": "Radius.Center",
+    "url": "https://radius.center"
+  },
+  "keywords": ["dice roller", "virtual dice", "3D dice simulator", "gaming tools", "dice divination"],
+  "genre": ["Gaming", "Utility", "Simulation"]
+}
+</script>
+
+<link rel="SHORTCUT ICON" href="favicon.png" />
+<link rel="icon" type="image/png" href="favicon.png" />
+<link rel="apple-touch-icon" href="favicon.png" />
+<style>
+  :root {
+    --gold: #ecd09a;
+    --gold-bright: #ffe9bd;
+    --glass: rgba(6, 26, 17, 0.58);
+    --glass-border: rgba(214, 232, 220, 0.24);
+  }
+  body.dark-mode {
+    --glass: rgba(2, 10, 6, 0.68);
+    --glass-border: rgba(198, 219, 206, 0.20);
+  }
+  html, body {
+    margin: 0;
+    height: 100%;
+  }
+  body {
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+    color: #fff;
+    background: radial-gradient(ellipse at 50% 38%, #2f7a56 0%, #1f5238 55%, #123324 100%);
+    transition: background-color 0.4s;
+  }
+  body.dark-mode {
+    background: radial-gradient(ellipse at 50% 38%, #143524 0%, #0a2115 55%, #05130b 100%);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .noscript-note {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 40;
+    max-width: 420px;
+    width: calc(100vw - 40px);
+    padding: 18px 22px;
+    background: rgba(6, 26, 17, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .noscript-note p { margin: 8px 0 0; }
+  .noscript-note a { color: var(--gold); }
+  #scene {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    display: block;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  body.no-3d #scene { display: none; }
+  .vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 42%, transparent 42%, rgba(0, 22, 12, 0.42) 100%);
+  }
+  body.dark-mode .vignette {
+    background: radial-gradient(ellipse at 50% 42%, transparent 34%, rgba(0, 0, 0, 0.68) 100%);
+  }
+  #controls {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    max-width: calc(100vw - 32px);
+    box-sizing: border-box;
+    background: rgba(9, 32, 21, 0.66);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  body.dark-mode #controls {
+    background: rgba(3, 10, 7, 0.74);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+  select, button, input, textarea {
+    box-sizing: border-box;
+    height: 25px;
+    padding: 0 14px;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    background-color: #f0f0f0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    color: #333;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+  textarea {
+    height: auto;
+    min-height: 60px;
+    padding: 4px 14px;
+    cursor: text;
+  }
+  select:hover, button:hover {
+    background-color: #e0e0e0;
+  }
+  .dark-mode select, .dark-mode button, .dark-mode input, .dark-mode textarea {
+    background-color: #444;
+    color: #fff;
+    border: 1px solid #555;
+    border-top-color: #888;
+    border-left-color: #888;
+  }
+  #rollButton, #diceCount {
+    width: 100px;
+    height: 44px;
+    padding: 0 22px;
+    font-size: 23px;
+  }
+  #rollButton:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  #rollButton:disabled:hover {
+    background-color: #f0f0f0;
+  }
+  .dark-mode #rollButton:disabled:hover {
+    background-color: #444;
+  }
+  #results {
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    transform: translate(-50%, 14px);
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: rgba(9, 32, 21, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  body.dark-mode #results {
+    background: rgba(3, 10, 7, 0.82);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+  #results.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  #resultsValues {
+    display: flex;
+    gap: 6px;
+  }
+  .die-chip {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 17px;
+    border-radius: 4px;
+    background: #f0f0f0;
+    color: #333;
+    border: 1px solid #ccc;
+    animation: chipIn 0.3s ease both;
+  }
+  .dark-mode .die-chip {
+    background: #444;
+    color: #fff;
+    border-color: #555;
+    border-top-color: #888;
+    border-left-color: #888;
+  }
+  @keyframes chipIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  #resultsTotal {
+    font-size: 17px;
+    font-weight: bold;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+  #resultsTotal span {
+    color: #ffdf8e;
+    font-size: 20px;
+  }
+  #hint {
+    position: fixed;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
+    z-index: 20;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 13px;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  #hint.hide { opacity: 0; }
+  #stageHint {
+    position: fixed;
+    left: 50%;
+    bottom: 76px;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: none;
+    max-width: min(92vw, 520px);
+    padding: 8px 14px;
+    font-size: 13px;
+    text-align: center;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  body.no-3d #stageHint { display: block; }
+  .hud {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .round-btn {
+    width: 34px;
+    height: 34px;
+    box-sizing: border-box;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    color: var(--gold);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    text-decoration: none;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
+  }
+  .round-btn:hover {
+    background: rgba(12, 44, 29, 0.76);
+    color: var(--gold-bright);
+    transform: translateY(-1px);
+  }
+  .round-btn:active { transform: translateY(0) scale(0.96); }
+  .round-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .round-btn svg { width: 16px; height: 16px; display: block; }
+  .round-btn .mute-slash { display: none; }
+  .round-btn.muted { color: rgba(236, 208, 154, 0.42); }
+  .round-btn.muted .wave { display: none; }
+  .round-btn.muted .mute-slash { display: block; }
+  body.dark-mode .round-btn {
+    background: var(--glass);
+    border-color: var(--glass-border);
+    color: #e6dcbe;
+  }
+  body.dark-mode .round-btn:hover { background: rgba(6, 24, 15, 0.82); color: #fff1d2; }
+  .toggle-switch {
+    position: relative;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 46px;
+    height: 26px;
+    border-radius: 26px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    transition: background-color 0.35s, border-color 0.35s, box-shadow 0.35s;
+  }
+  .toggle-switch::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #fbf2dd, #d9c39a);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1;
+  }
+  .toggle-switch.active {
+    background: linear-gradient(180deg, #1d5d3f, #0e3524);
+    border-color: rgba(140, 214, 173, 0.42);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 0 10px rgba(96, 196, 138, 0.28);
+  }
+  .toggle-switch.active::before {
+    transform: translateX(20px);
+  }
+  body.dark-mode .toggle-switch.active {
+    background: linear-gradient(180deg, #174d34, #08241a);
+    border-color: rgba(140, 214, 173, 0.32);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 0 10px rgba(96, 196, 138, 0.22);
+  }
+  .toggle-switch .mode-icon {
+    position: absolute;
+    top: 50%;
+    z-index: 0;
+    width: 12px;
+    height: 12px;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .toggle-switch .sun { right: 6px; color: #ffd75e; }
+  .toggle-switch .moon { left: 6px; color: #f3e7c9; }
+  .toggle-switch:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  @media (max-width: 780px) {
+    .hud { top: 14px; right: 12px; gap: 6px; }
+    #controls {
+      top: 60px;
+      left: 12px;
+      right: 12px;
+      transform: none;
+      justify-content: center;
+      flex-wrap: wrap;
+      row-gap: 8px;
+    }
+    #results { bottom: 14px; }
+    #hint { bottom: 18px; }
+  }
+  @media (max-width: 600px), (pointer: coarse) {
+    .hud {
+      top: 12px;
+      right: 10px;
+      gap: 10px;
+    }
+    .round-btn {
+      width: 48px;
+      height: 48px;
+      font-size: 22px;
+    }
+    .round-btn svg { width: 23px; height: 23px; }
+    .toggle-switch {
+      width: 64px;
+      height: 38px;
+      border-radius: 38px;
+    }
+    .toggle-switch::before {
+      top: 3px;
+      left: 2px;
+      width: 30px;
+      height: 30px;
+    }
+    .toggle-switch.active::before { transform: translateX(28px); }
+    .toggle-switch .mode-icon { width: 17px; height: 17px; }
+    .toggle-switch .sun { right: 9px; }
+    .toggle-switch .moon { left: 9px; }
+    #controls {
+      top: 72px;
+      padding: 12px;
+      gap: 10px;
+    }
+    select, button, input, textarea {
+      height: 80px;
+      padding: 0 12px;
+      font-size: 38px;
+      border-radius: 12px;
+    }
+    #diceCount, #rollButton {
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
+      height: 80px;
+      padding: 0 12px;
+      font-size: 38px;
+      border-radius: 12px;
+    }
+    #results {
+      bottom: 18px;
+      box-sizing: border-box;
+      width: calc(100vw - 24px);
+      max-width: calc(100vw - 24px);
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 6px;
+      padding: 12px 16px;
+    }
+    #resultsValues {
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .die-chip {
+      box-sizing: border-box;
+      width: 52px;
+      height: 52px;
+      font-size: 26px;
+    }
+    #resultsTotal { font-size: 24px; }
+    #resultsTotal span { font-size: 28px; }
+    #stageHint { font-size: 15px; }
+    #hint { display: none; }
+  }
+  @media (max-width: 340px) {
+    .die-chip {
+      width: 46px;
+      height: 46px;
+      font-size: 22px;
+    }
+  }
+</style>
+</head>
+<body>
+  <h1 class="sr-only">Virtual 3D Dice Roller</h1>
+  <noscript>
+    <div class="noscript-note">
+      <strong>Virtual 3D Dice Roller</strong>
+      <p>This dice table needs JavaScript and WebGL to roll. Enable JavaScript, or read about the table and dice divination in the <a href="help.html">help page</a>.</p>
+    </div>
+  </noscript>
+  <canvas id="scene"></canvas>
+  <div class="vignette"></div>
+
+  <div class="hud">
+    <button id="soundToggle" class="round-btn" type="button" aria-pressed="true" aria-label="Sound on" title="Sound on">
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M3.5 7.6h2.4L9.8 4.8v10.4L5.9 12.4H3.5z" fill="currentColor"/>
+        <g class="wave" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none">
+          <path d="M12.6 7.4a3.6 3.6 0 0 1 0 5.2"/>
+          <path d="M14.9 5.3a6.8 6.8 0 0 1 0 9.4"/>
+        </g>
+        <path class="mute-slash" d="M12.2 7.2l5.4 5.4M17.6 7.2l-5.4 5.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+      </svg>
+    </button>
+    <div id="dark-mode-toggle" class="toggle-switch" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode" tabindex="0">
+      <svg class="mode-icon sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor"/><g stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M8 1.4v1.4M8 13.2v1.4M1.4 8h1.4M13.2 8h1.4M3.1 3.1l1 1M11.9 11.9l1 1M12.9 3.1l-1 1M4.1 11.9l-1 1"/></g></svg>
+      <svg class="mode-icon moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.4 9.7A5.7 5.7 0 0 1 6.3 2.6a5.8 5.8 0 1 0 7.1 7.1z" fill="currentColor"/></svg>
+    </div>
+    <a href="help.html" class="round-btn" title="Help Documentation" aria-label="Help Documentation">?</a>
+  </div>
+
+  <div id="controls">
+    <select id="diceCount" aria-label="Number of dice">
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+    </select>
+    <button id="rollButton" type="button">Roll</button>
+  </div>
+
+  <div id="results" role="status" aria-live="polite">
+    <div id="resultsValues"></div>
+    <div id="resultsTotal">Total <span id="totalValue">&ndash;</span></div>
+  </div>
+
+  <div id="hint"></div>
+  <div id="stageHint">The 3D table could not open on this device, but rolls still work.</div>
+
+  <script src="three.min.js"></script>
+  <script>
+    if (!window.THREE) {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"><\/script>');
+    }
+  </script>
+  <script>
+  (function () {
+    'use strict';
+
+    var body = document.body;
+    var diceCountSelect = document.getElementById('diceCount');
+    var rollButton = document.getElementById('rollButton');
+    var soundToggle = document.getElementById('soundToggle');
+    var resultsPanel = document.getElementById('results');
+    var resultsValues = document.getElementById('resultsValues');
+    var totalValueSpan = document.getElementById('totalValue');
+    var hint = document.getElementById('hint');
+    var darkModeToggle = document.getElementById('dark-mode-toggle');
+
+    var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var sceneReady = false;
+    var rolling = false;
+    var visualTheme = null;
+
+    function rand(a, b) { return a + Math.random() * (b - a); }
+    function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+    /* ---------- Theme ---------- */
+
+    function setDarkMode(dark) {
+      body.classList.toggle('dark-mode', dark);
+      darkModeToggle.classList.toggle('active', dark);
+      darkModeToggle.setAttribute('aria-checked', dark ? 'true' : 'false');
+      if (visualTheme) visualTheme(dark);
+    }
+
+    darkModeToggle.addEventListener('click', function () {
+      var dark = !body.classList.contains('dark-mode');
+      setDarkMode(dark);
+      try { localStorage.setItem('darkMode', dark ? 'true' : 'false'); } catch (err) {}
+    });
+    darkModeToggle.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        darkModeToggle.click();
+      }
+    });
+    try {
+      if (localStorage.getItem('darkMode') === 'true') setDarkMode(true);
+    } catch (err) {}
+
+    /* ---------- Sound ---------- */
+
+    var sound = {
+      on: true,
+      ctx: null,
+      master: null
+    };
+    try { sound.on = localStorage.getItem('dice-sound') !== 'off'; } catch (err) {}
+
+    function updateSoundLabel() {
+      soundToggle.classList.toggle('muted', !sound.on);
+      soundToggle.setAttribute('aria-pressed', sound.on ? 'true' : 'false');
+      soundToggle.setAttribute('aria-label', sound.on ? 'Sound on' : 'Sound off');
+      soundToggle.setAttribute('title', sound.on ? 'Sound on' : 'Sound off');
+    }
+
+    function audioContext() {
+      if (!sound.on) return null;
+      if (!sound.ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try {
+          sound.ctx = new AC();
+          sound.master = sound.ctx.createGain();
+          sound.master.gain.value = 0.5;
+          sound.master.connect(sound.ctx.destination);
+        } catch (err) {
+          return null;
+        }
+      }
+      if (sound.ctx.state === 'suspended') sound.ctx.resume();
+      return sound.ctx;
+    }
+
+    function clack(strength) {
+      var ctx = audioContext();
+      if (!ctx) return;
+      var t = ctx.currentTime;
+      var dur = 0.07;
+      var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+      var buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+      var data = buffer.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 5);
+      }
+      var src = ctx.createBufferSource();
+      src.buffer = buffer;
+      var band = ctx.createBiquadFilter();
+      band.type = 'bandpass';
+      band.frequency.value = 1450 + Math.random() * 950;
+      band.Q.value = 1.3;
+      var g = ctx.createGain();
+      g.gain.value = 0.3 * (strength || 1);
+      src.connect(band);
+      band.connect(g);
+      g.connect(sound.master);
+      src.start(t);
+
+      var osc = ctx.createOscillator();
+      osc.type = 'triangle';
+      var f0 = 165 + Math.random() * 90;
+      osc.frequency.setValueAtTime(f0, t);
+      osc.frequency.exponentialRampToValueAtTime(f0 * 0.42, t + 0.09);
+      var og = ctx.createGain();
+      og.gain.setValueAtTime(0.2 * (strength || 1), t);
+      og.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+      osc.connect(og);
+      og.connect(sound.master);
+      osc.start(t);
+      osc.stop(t + 0.13);
+    }
+
+    function whoosh() {
+      var ctx = audioContext();
+      if (!ctx) return;
+      var t = ctx.currentTime;
+      var dur = 0.42;
+      var len = Math.floor(ctx.sampleRate * dur);
+      var buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+      var data = buffer.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+      }
+      var src = ctx.createBufferSource();
+      src.buffer = buffer;
+      var lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(360, t);
+      lp.frequency.linearRampToValueAtTime(2100, t + 0.2);
+      lp.frequency.linearRampToValueAtTime(420, t + dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.075, t + 0.1);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(lp);
+      lp.connect(g);
+      g.connect(sound.master);
+      src.start(t);
+    }
+
+    soundToggle.addEventListener('click', function () {
+      sound.on = !sound.on;
+      try { localStorage.setItem('dice-sound', sound.on ? 'on' : 'off'); } catch (err) {}
+      updateSoundLabel();
+      if (sound.on) clack(0.4);
+    });
+    updateSoundLabel();
+
+    /* ---------- Results ---------- */
+
+    function showResults(values) {
+      resultsValues.innerHTML = '';
+      var total = 0;
+      for (var i = 0; i < values.length; i++) {
+        total += values[i];
+        var chip = document.createElement('span');
+        chip.className = 'die-chip';
+        chip.textContent = values[i];
+        chip.style.animationDelay = (i * 60) + 'ms';
+        resultsValues.appendChild(chip);
+      }
+      totalValueSpan.textContent = total;
+      resultsPanel.classList.add('show');
+    }
+
+    function hideResults() {
+      resultsPanel.classList.remove('show');
+    }
+
+    /* ---------- Three.js scene ---------- */
+
+    var THREE = window.THREE;
+    var renderer = null;
+    var scene = null;
+    var camera = null;
+    var dieGeo = null;
+    var faceMatsLight = null;
+    var faceMatsDark = null;
+    var currentDark = false;
+    var feltMat = null;
+    var hemiLight = null;
+    var keyLight = null;
+    var motes = null;
+    var moteSpeeds = [];
+    var basePos = null;
+    var baseTarget = null;
+    var dice = [];
+    var lastFrame = 0;
+    var simAcc = 0;
+    var pointerX = 0, pointerY = 0, pointerTX = 0, pointerTY = 0;
+    var shake = 0, shakePhase = 0;
+    var sceneCanvas = document.getElementById('scene');
+    var raycaster = null;
+    var pointerNdc = null;
+    var dragPlane = null;
+    var dragHit = null;
+    var dragDie = null;
+    var dragPointerId = null;
+    var dragPrevState = null;
+
+    var DIE_HALF = 0.5;
+    var GRAVITY = 26;
+    var XMAX = 3.4;
+    var ZMIN = -2.0;
+    var ZMAX = 3.0;
+
+    var AX_X = null, AX_Y = null, AX_Z = null;
+    var FACE_INFO = null;
+    var BASE_UP = null;
+    var PIP_LAYOUT = {
+      1: [[0, 0]],
+      2: [[-1, -1], [1, 1]],
+      3: [[-1, -1], [0, 0], [1, 1]],
+      4: [[-1, -1], [-1, 1], [1, -1], [1, 1]],
+      5: [[-1, -1], [-1, 1], [0, 0], [1, -1], [1, 1]],
+      6: [[-1, -1], [-1, 0], [-1, 1], [1, -1], [1, 0], [1, 1]]
+    };
+    var PIP_STEP = 0.235;
+    var PIP_RADIUS = 0.086;
+    var DIE_RADIUS = 0.1;
+    var DIE_SEGMENTS = 3;
+
+    var _axis, _dq, _v, _m4;
+
+    function buildRoundedBox(width, height, depth, segments, radius) {
+      segments = segments * 2 + 1;
+      radius = Math.min(width / 2, height / 2, depth / 2, radius);
+      var geo = new THREE.BoxGeometry(1, 1, 1, segments, segments, segments).toNonIndexed();
+      var position = new THREE.Vector3();
+      var normal = new THREE.Vector3();
+      var tempNormal = new THREE.Vector3();
+      var box = new THREE.Vector3(width, height, depth).divideScalar(2).subScalar(radius);
+      var positions = geo.attributes.position.array;
+      var normals = geo.attributes.normal.array;
+      var uvs = geo.attributes.uv.array;
+      var faceTris = positions.length / 6;
+      var faceDirVector = new THREE.Vector3();
+      var halfSegmentSize = 0.5 / segments;
+
+      function getUv(faceDir, nrm, uvAxis, projAxis, r, sideLength) {
+        var totArcLength = 2 * Math.PI * r / 4;
+        var centerLength = Math.max(sideLength - 2 * r, 0);
+        var halfArc = Math.PI / 4;
+        tempNormal.copy(nrm);
+        tempNormal[projAxis] = 0;
+        tempNormal.normalize();
+        var arcUvRatio = 0.5 * totArcLength / (totArcLength + centerLength);
+        var arcAngleRatio = 1.0 - (tempNormal.angleTo(faceDir) / halfArc);
+        if (Math.sign(tempNormal[uvAxis]) === 1) {
+          return arcAngleRatio * arcUvRatio;
+        }
+        var lenUv = centerLength / (totArcLength + centerLength);
+        return lenUv + arcUvRatio + arcUvRatio * (1.0 - arcAngleRatio);
+      }
+
+      for (var i = 0, j = 0; i < positions.length; i += 3, j += 2) {
+        position.fromArray(positions, i);
+        normal.copy(position);
+        normal.x -= Math.sign(normal.x) * halfSegmentSize;
+        normal.y -= Math.sign(normal.y) * halfSegmentSize;
+        normal.z -= Math.sign(normal.z) * halfSegmentSize;
+        normal.normalize();
+
+        positions[i] = box.x * Math.sign(position.x) + normal.x * radius;
+        positions[i + 1] = box.y * Math.sign(position.y) + normal.y * radius;
+        positions[i + 2] = box.z * Math.sign(position.z) + normal.z * radius;
+
+        normals[i] = normal.x;
+        normals[i + 1] = normal.y;
+        normals[i + 2] = normal.z;
+
+        var side = Math.floor(i / faceTris);
+        switch (side) {
+          case 0: // +X
+            faceDirVector.set(1, 0, 0);
+            uvs[j] = getUv(faceDirVector, normal, 'z', 'y', radius, depth);
+            uvs[j + 1] = 1.0 - getUv(faceDirVector, normal, 'y', 'z', radius, height);
+            break;
+          case 1: // -X
+            faceDirVector.set(-1, 0, 0);
+            uvs[j] = 1.0 - getUv(faceDirVector, normal, 'z', 'y', radius, depth);
+            uvs[j + 1] = 1.0 - getUv(faceDirVector, normal, 'y', 'z', radius, height);
+            break;
+          case 2: // +Y
+            faceDirVector.set(0, 1, 0);
+            uvs[j] = 1.0 - getUv(faceDirVector, normal, 'x', 'z', radius, width);
+            uvs[j + 1] = getUv(faceDirVector, normal, 'z', 'x', radius, depth);
+            break;
+          case 3: // -Y
+            faceDirVector.set(0, -1, 0);
+            uvs[j] = 1.0 - getUv(faceDirVector, normal, 'x', 'z', radius, width);
+            uvs[j + 1] = getUv(faceDirVector, normal, 'z', 'x', radius, depth);
+            break;
+          case 4: // +Z
+            faceDirVector.set(0, 0, 1);
+            uvs[j] = 1.0 - getUv(faceDirVector, normal, 'x', 'y', radius, width);
+            uvs[j + 1] = 1.0 - getUv(faceDirVector, normal, 'y', 'x', radius, height);
+            break;
+          case 5: // -Z
+            faceDirVector.set(0, 0, -1);
+            uvs[j] = getUv(faceDirVector, normal, 'x', 'y', radius, width);
+            uvs[j + 1] = 1.0 - getUv(faceDirVector, normal, 'y', 'x', radius, height);
+            break;
+        }
+      }
+      geo.computeBoundingSphere();
+      return geo;
+    }
+
+    // Face plane occupies less than the full UV square because the rounded
+    // edges consume part of it; pip offsets must shrink by the same ratio.
+    var FACE_PLANE_COVER = (1 - 2 * DIE_RADIUS) /
+      (1 - 2 * DIE_RADIUS + 0.5 * Math.PI * DIE_RADIUS);
+
+    function pipCenters(value, size) {
+      var cells = PIP_LAYOUT[value];
+      var out = [];
+      for (var c = 0; c < cells.length; c++) {
+        out.push([
+          size / 2 + cells[c][0] * PIP_STEP * FACE_PLANE_COVER * size,
+          size / 2 + cells[c][1] * PIP_STEP * FACE_PLANE_COVER * size
+        ]);
+      }
+      return out;
+    }
+
+    function makePipBump(value) {
+      var size = 512;
+      var canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#8a8a8a';
+      ctx.fillRect(0, 0, size, size);
+      var r = PIP_RADIUS * FACE_PLANE_COVER * size;
+      var centers = pipCenters(value, size);
+      for (var c = 0; c < centers.length; c++) {
+        var cx = centers[c][0];
+        var cy = centers[c][1];
+        var g = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.04);
+        g.addColorStop(0, '#000000');
+        g.addColorStop(0.55, '#000000');
+        g.addColorStop(0.82, '#4a4a4a');
+        g.addColorStop(0.97, '#858585');
+        g.addColorStop(1, '#8a8a8a');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 1.04, 0, 6.2832);
+        ctx.fill();
+      }
+      var tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      return tex;
+    }
+
+    // Baked inset shading. The rim shadow ring wraps the whole pip; the
+    // bright crescent sits on the lower-right wall.
+    function makePipFace(value, dark) {
+      var size = 512;
+      var canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = dark ? '#15171b' : '#f5f2ea';
+      ctx.fillRect(0, 0, size, size);
+
+      var r = PIP_RADIUS * FACE_PLANE_COVER * size;
+      var centers = pipCenters(value, size);
+
+      for (var c = 0; c < centers.length; c++) {
+        var cx = centers[c][0];
+        var cy = centers[c][1];
+
+        // White pips: darker bowl floor, bright far rim. Dark pips: bright
+        // lower-right wall, shadowed upper-left.
+        var base = ctx.createRadialGradient(
+          cx + (dark ? 0 : r * 0.45), cy + (dark ? 0 : r * 0.45), r * 0.04,
+          cx, cy, r * 1.01
+        );
+        if (dark) {
+          base.addColorStop(0, '#8b8a82');
+          base.addColorStop(0.55, '#b4b3ab');
+          base.addColorStop(0.85, '#e6e5de');
+          base.addColorStop(1, '#f7f6ef');
+        } else {
+          base.addColorStop(0, '#6e6b60');
+          base.addColorStop(0.5, '#2a2926');
+          base.addColorStop(0.82, '#0d0d0c');
+          base.addColorStop(1, '#020202');
+        }
+        ctx.fillStyle = base;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, 6.2832);
+        ctx.fill();
+
+        var ring = Math.max(2.5, r * 0.15);
+        ctx.strokeStyle = dark ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.3)';
+        ctx.lineWidth = ring;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r - ring * 0.6, 0, 6.2832);
+        ctx.stroke();
+
+        // Dark pips keep the lower-right wall highlight; white pips rely on
+        // the rim-lit gradient above.
+        if (!dark) {
+          ctx.strokeStyle = 'rgba(120,116,104,0.5)';
+          ctx.lineWidth = Math.max(2, r * 0.1);
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 0.78, Math.PI * 0.18, Math.PI * 0.55);
+          ctx.stroke();
+        }
+      }
+
+      var tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      return tex;
+    }
+
+    function makeFaceMaterials(dark) {
+      var byValue = {};
+      for (var v = 1; v <= 6; v++) {
+        byValue[v] = new THREE.MeshStandardMaterial({
+          map: makePipFace(v, dark),
+          bumpMap: makePipBump(v),
+          bumpScale: 0.06,
+          roughness: dark ? 0.5 : 0.46,
+          metalness: dark ? 0.03 : 0.02
+        });
+      }
+      // BoxGeometry group order: +X, -X, +Y, -Y, +Z, -Z
+      return [byValue[2], byValue[5], byValue[1], byValue[6], byValue[3], byValue[4]];
+    }
+
+    function withYaw(base, yaw) {
+      return new THREE.Quaternion().setFromAxisAngle(AX_Y, yaw).multiply(base);
+    }
+
+    function buildDie() {
+      var group = new THREE.Group();
+      var mesh = new THREE.Mesh(dieGeo, currentDark ? faceMatsDark : faceMatsLight);
+      mesh.castShadow = true;
+      group.add(mesh);
+      return group;
+    }
+
+    function makeFeltTexture() {
+      var c = document.createElement('canvas');
+      c.width = c.height = 512;
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 512, 512);
+      for (var i = 0; i < 9000; i++) {
+        var x = Math.random() * 512;
+        var y = Math.random() * 512;
+        var r = Math.random() * 1.5 + 0.3;
+        var alpha = Math.random() * 0.05 + 0.015;
+        ctx.fillStyle = Math.random() < 0.5
+          ? 'rgba(0,0,0,' + alpha.toFixed(3) + ')'
+          : 'rgba(255,255,255,' + (alpha * 0.9).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, 6.2832);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 0.05;
+      for (var f = 0; f < 900; f++) {
+        var fx = Math.random() * 512;
+        var fy = Math.random() * 512;
+        var fl = Math.random() * 7 + 2;
+        var ang = Math.random() * Math.PI;
+        ctx.strokeStyle = Math.random() < 0.5 ? '#000000' : '#ffffff';
+        ctx.lineWidth = 0.6;
+        ctx.beginPath();
+        ctx.moveTo(fx, fy);
+        ctx.lineTo(fx + Math.cos(ang) * fl, fy + Math.sin(ang) * fl);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      var tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(7, 7);
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createMotes() {
+      var count = 42;
+      var positions = new Float32Array(count * 3);
+      moteSpeeds = [];
+      for (var i = 0; i < count; i++) {
+        positions[i * 3] = rand(-4.2, 4.2);
+        positions[i * 3 + 1] = rand(0.1, 3.2);
+        positions[i * 3 + 2] = rand(-2.6, 3.4);
+        moteSpeeds.push(rand(0.012, 0.05));
+      }
+      var geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      var mat = new THREE.PointsMaterial({
+        color: 0xfff0c9,
+        size: 0.03,
+        transparent: true,
+        opacity: 0.4,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        sizeAttenuation: true
+      });
+      motes = new THREE.Points(geo, mat);
+      motes.frustumCulled = false;
+      scene.add(motes);
+    }
+
+    function computeRig() {
+      var aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      var pos, target, fov;
+      if (aspect < 0.82) {
+        pos = new THREE.Vector3(0, 8.7, 9.4);
+        target = new THREE.Vector3(0, 0.1, -0.2);
+        fov = 44;
+      } else if (aspect < 1.3) {
+        pos = new THREE.Vector3(0, 7.6, 8.6);
+        target = new THREE.Vector3(0, 0.2, -0.3);
+        fov = 40;
+      } else {
+        pos = new THREE.Vector3(0, 6.9, 8.2);
+        target = new THREE.Vector3(0, 0.35, -0.4);
+        fov = 36;
+      }
+      return { pos: pos, target: target, fov: fov };
+    }
+
+    function applyRig() {
+      var rig = computeRig();
+      basePos = rig.pos;
+      baseTarget = rig.target;
+      camera.fov = rig.fov;
+      camera.updateProjectionMatrix();
+      camera.position.copy(basePos);
+      camera.lookAt(baseTarget);
+    }
+
+    function onResize() {
+      if (!sceneReady) return;
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      applyRig();
+    }
+
+    function applyThemeVisuals(dark) {
+      currentDark = dark;
+      if (!sceneReady) return;
+      for (var i = 0; i < dice.length; i++) {
+        dice[i].mesh.material = dark ? faceMatsDark : faceMatsLight;
+      }
+      feltMat.color.setHex(dark ? 0x0e2f20 : 0x2d6a4f);
+      hemiLight.intensity = dark ? 0.75 : 0.95;
+      keyLight.intensity = dark ? 1.35 : 1.55;
+      renderer.toneMappingExposure = dark ? 0.97 : 1.05;
+    }
+    visualTheme = applyThemeVisuals;
+
+    /* ---------- Dice lifecycle ---------- */
+
+    function idlePlace(die, i, n) {
+      var x = (i - (n - 1) / 2) * 1.35;
+      die.group.position.set(x, DIE_HALF + 0.002, 1.55);
+      var value = 1 + Math.floor(Math.random() * 6);
+      die.group.quaternion.copy(withYaw(BASE_UP[value], rand(-0.35, 0.35)));
+      die.state = 'idle';
+      die.value = null;
+      die.group.visible = true;
+    }
+
+    function buildDiceSet(n) {
+      for (var i = 0; i < dice.length; i++) {
+        scene.remove(dice[i].group);
+      }
+      dice = [];
+      for (var d = 0; d < n; d++) {
+        var group = buildDie();
+        scene.add(group);
+        var die = {
+          index: d,
+          group: group,
+          mesh: group.children[0],
+          state: 'idle',
+          value: null,
+          contacts: 0,
+          t0: 0,
+          launchTime: 0,
+          vel: new THREE.Vector3(),
+          spin: new THREE.Vector3(),
+          fromPos: new THREE.Vector3(),
+          toPos: new THREE.Vector3(),
+          fromQ: new THREE.Quaternion(),
+          toQ: new THREE.Quaternion(),
+          settleT: 0,
+          settleDur: 0.5
+        };
+        dice.push(die);
+        idlePlace(die, d, n);
+      }
+    }
+
+    function supportHeight(q) {
+      _m4.makeRotationFromQuaternion(q);
+      var e = _m4.elements;
+      return DIE_HALF * (Math.abs(e[1]) + Math.abs(e[5]) + Math.abs(e[9]));
+    }
+
+    function upFaceValue(q) {
+      _m4.makeRotationFromQuaternion(q);
+      var e = _m4.elements;
+      var candidates = [
+        { value: 2, y: e[1] },
+        { value: 5, y: -e[1] },
+        { value: 1, y: e[5] },
+        { value: 6, y: -e[5] },
+        { value: 3, y: e[9] },
+        { value: 4, y: -e[9] }
+      ];
+      var best = candidates[0];
+      for (var i = 1; i < candidates.length; i++) {
+        if (candidates[i].y > best.y) best = candidates[i];
+      }
+      return best.value;
+    }
+
+    function resolveSettleSpot(die) {
+      die.toPos.x = clamp(die.toPos.x, -XMAX + 0.2, XMAX - 0.2);
+      die.toPos.z = clamp(die.toPos.z, ZMIN + 0.2, ZMAX - 0.2);
+      for (var pass = 0; pass < 3; pass++) {
+        for (var i = 0; i < dice.length; i++) {
+          var other = dice[i];
+          if (other === die) continue;
+          if (other.state !== 'settle' && other.state !== 'settled') continue;
+          var dx = die.toPos.x - other.toPos.x;
+          var dz = die.toPos.z - other.toPos.z;
+          var dist = Math.sqrt(dx * dx + dz * dz);
+          if (dist < 1.24) {
+            if (dist < 0.0001) { dx = 1; dz = 0; dist = 1; }
+            var push = 1.24 - dist;
+            die.toPos.x += dx / dist * push;
+            die.toPos.z += dz / dist * push;
+            die.toPos.x = clamp(die.toPos.x, -XMAX + 0.2, XMAX - 0.2);
+            die.toPos.z = clamp(die.toPos.z, ZMIN + 0.2, ZMAX - 0.2);
+          }
+        }
+      }
+    }
+
+    function beginSettle(die) {
+      if (die.state !== 'fly') return;
+      die.state = 'settle';
+      die.settleT = 0;
+      die.settleDur = reduceMotion ? 0.18 : rand(0.42, 0.6);
+      die.fromPos.copy(die.group.position);
+      die.fromQ.copy(die.group.quaternion);
+      die.value = upFaceValue(die.group.quaternion);
+      die.toPos.copy(die.group.position);
+      resolveSettleSpot(die);
+      die.toPos.y = DIE_HALF + 0.002;
+      die.toQ.copy(withYaw(BASE_UP[die.value], rand(-0.4, 0.4)));
+      clack(0.22);
+    }
+
+    function maybeFinishRoll() {
+      if (!rolling) return;
+      for (var i = 0; i < dice.length; i++) {
+        if (dice[i].state !== 'settled') return;
+      }
+      rolling = false;
+      rollButton.disabled = false;
+      rollButton.removeAttribute('aria-busy');
+      var values = [];
+      for (var v = 0; v < dice.length; v++) values.push(dice[v].value);
+      showResults(values);
+    }
+
+    function launch(die, at) {
+      die.state = 'fly';
+      die.contacts = 0;
+      die.launchTime = at;
+      die.group.visible = true;
+      var spread = (die.index - (dice.length - 1) / 2) * 0.55;
+      die.group.position.set(spread + rand(-0.25, 0.25), rand(1.0, 1.6), rand(4.4, 5.0));
+      die.vel.set(rand(-1.8, 1.8), rand(7.0, 8.6), rand(-8.8, -7.2));
+      var ax = rand(-1, 1), ay = rand(-1, 1), az = rand(-1, 1);
+      var len = Math.sqrt(ax * ax + ay * ay + az * az) || 1;
+      die.spin.set(ax / len, ay / len, az / len).multiplyScalar(rand(9, 17));
+      die.group.quaternion.setFromEuler(new THREE.Euler(rand(0, 6.28), rand(0, 6.28), rand(0, 6.28)));
+      whoosh();
+    }
+
+    function advanceSettle(die, h) {
+      die.settleT += h;
+      var k = Math.min(1, die.settleT / die.settleDur);
+      var e = 1 - Math.pow(1 - k, 3);
+      die.group.position.lerpVectors(die.fromPos, die.toPos, e);
+      die.group.quaternion.copy(die.fromQ).slerp(die.toQ, e);
+      if (k >= 1) {
+        die.state = 'settled';
+        die.group.position.copy(die.toPos);
+        die.group.quaternion.copy(die.toQ);
+        maybeFinishRoll();
+      }
+    }
+
+    function substep(h) {
+      var i, die;
+      for (i = 0; i < dice.length; i++) {
+        die = dice[i];
+        if (die.state === 'settle') {
+          advanceSettle(die, h);
+          continue;
+        }
+        if (die.state !== 'fly') continue;
+
+        die.vel.y -= GRAVITY * h;
+        die.group.position.addScaledVector(die.vel, h);
+
+        var spinLen = die.spin.length();
+        if (spinLen > 0.0005) {
+          _axis.copy(die.spin).multiplyScalar(1 / spinLen);
+          _dq.setFromAxisAngle(_axis, spinLen * h);
+          die.group.quaternion.premultiply(_dq).normalize();
+        }
+
+        var support = supportHeight(die.group.quaternion);
+        if (die.group.position.y < support) {
+          die.group.position.y = support;
+          if (die.vel.y < 0) {
+            var impact = -die.vel.y;
+            die.contacts++;
+            if (impact > 0.7) {
+              die.vel.y = impact * 0.42;
+              die.vel.x *= 0.7;
+              die.vel.z *= 0.7;
+              die.spin.multiplyScalar(0.55);
+              die.spin.x += rand(-2.2, 2.2);
+              die.spin.y += rand(-1.2, 1.2);
+              die.spin.z += rand(-2.2, 2.2);
+              clack(Math.min(1, impact / 9));
+              shake = Math.min(0.06, shake + impact * 0.004);
+              if (die.contacts >= 4) beginSettle(die);
+            } else {
+              die.vel.y = 0;
+              die.vel.x *= 0.55;
+              die.vel.z *= 0.55;
+              die.spin.multiplyScalar(0.4);
+              beginSettle(die);
+            }
+          }
+        }
+
+        var pos = die.group.position;
+        if (pos.x > XMAX) {
+          pos.x = XMAX;
+          die.vel.x = -Math.abs(die.vel.x) * 0.55;
+          die.spin.y += rand(-1.5, 1.5);
+        } else if (pos.x < -XMAX) {
+          pos.x = -XMAX;
+          die.vel.x = Math.abs(die.vel.x) * 0.55;
+          die.spin.y += rand(-1.5, 1.5);
+        }
+        if (pos.z > ZMAX) {
+          pos.z = ZMAX;
+          die.vel.z = -Math.abs(die.vel.z) * 0.55;
+        } else if (pos.z < ZMIN) {
+          pos.z = ZMIN;
+          die.vel.z = Math.abs(die.vel.z) * 0.55;
+        }
+      }
+
+      for (i = 0; i < dice.length; i++) {
+        var a = dice[i];
+        if (a.state !== 'fly') continue;
+        for (var j = i + 1; j < dice.length; j++) {
+          var b = dice[j];
+          if (b.state !== 'fly') continue;
+          _v.copy(a.group.position).sub(b.group.position);
+          var dist = _v.length();
+          if (dist > 0.0001 && dist < 1.36) {
+            _v.multiplyScalar(1 / dist);
+            var push = (1.36 - dist) * 0.5;
+            a.group.position.addScaledVector(_v, push);
+            b.group.position.addScaledVector(_v, -push);
+            var rel = a.vel.clone().sub(b.vel).dot(_v);
+            if (rel < 0) {
+              var imp = -(1 + 0.35) * rel * 0.5;
+              a.vel.addScaledVector(_v, imp);
+              b.vel.addScaledVector(_v, -imp);
+              clack(0.14 + Math.min(0.3, -rel * 0.045));
+            }
+          }
+        }
+      }
+    }
+
+    function updateDice(now, dt) {
+      for (var i = 0; i < dice.length; i++) {
+        var die = dice[i];
+        if (die.state === 'wait' && now >= die.t0) {
+          launch(die, die.t0);
+        } else if (die.state === 'fly' && now - die.launchTime > 6500) {
+          beginSettle(die);
+        }
+      }
+      simAcc += dt;
+      var guard = 0;
+      while (simAcc >= 1 / 120 && guard < 12) {
+        substep(1 / 120);
+        simAcc -= 1 / 120;
+        guard++;
+      }
+      if (guard >= 12) simAcc = 0;
+    }
+
+    function updateMotes(dt, time) {
+      if (!motes) return;
+      var arr = motes.geometry.attributes.position.array;
+      for (var i = 0; i < moteSpeeds.length; i++) {
+        arr[i * 3 + 1] += moteSpeeds[i] * dt;
+        arr[i * 3] += Math.sin(time * 0.35 + i * 1.7) * 0.0012;
+        if (arr[i * 3 + 1] > 3.3) {
+          arr[i * 3 + 1] = 0.08;
+          arr[i * 3] = rand(-4.2, 4.2);
+          arr[i * 3 + 2] = rand(-2.6, 3.4);
+        }
+      }
+      motes.geometry.attributes.position.needsUpdate = true;
+    }
+
+    function updateCamera(dt) {
+      if (!camera || !basePos) return;
+      var ease = Math.min(1, dt * 4);
+      pointerX += (pointerTX - pointerX) * ease;
+      pointerY += (pointerTY - pointerY) * ease;
+      shake *= Math.pow(0.0025, dt);
+      shakePhase += dt * 38;
+      var sx = Math.sin(shakePhase * 1.7) * shake;
+      var sy = Math.cos(shakePhase * 2.3) * shake * 0.6;
+      camera.position.set(
+        basePos.x + pointerX * 0.38 + sx,
+        basePos.y + pointerY * 0.2 + sy,
+        basePos.z
+      );
+      camera.lookAt(baseTarget);
+    }
+
+    function frame(now) {
+      var dt = (now - lastFrame) / 1000;
+      lastFrame = now;
+      if (!isFinite(dt) || dt <= 0) dt = 0.016;
+      dt = Math.min(dt, 0.05);
+      updateDice(now, dt);
+      updateMotes(dt, now / 1000);
+      updateCamera(dt);
+      renderer.render(scene, camera);
+    }
+
+    function initScene() {
+      if (!THREE) return;
+      try {
+        var canvas = document.getElementById('scene');
+        renderer = new THREE.WebGLRenderer({
+          canvas: canvas,
+          antialias: true,
+          alpha: true,
+          powerPreference: 'high-performance'
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(36, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 80);
+
+        AX_X = new THREE.Vector3(1, 0, 0);
+        AX_Y = new THREE.Vector3(0, 1, 0);
+        AX_Z = new THREE.Vector3(0, 0, 1);
+        _axis = new THREE.Vector3();
+        _dq = new THREE.Quaternion();
+        _v = new THREE.Vector3();
+        _m4 = new THREE.Matrix4();
+        raycaster = new THREE.Raycaster();
+        pointerNdc = new THREE.Vector2();
+        dragPlane = new THREE.Plane();
+        dragHit = new THREE.Vector3();
+
+        FACE_INFO = [
+          { value: 1, axis: AX_Y },
+          { value: 6, axis: new THREE.Vector3(0, -1, 0) },
+          { value: 2, axis: AX_X },
+          { value: 5, axis: new THREE.Vector3(-1, 0, 0) },
+          { value: 3, axis: AX_Z },
+          { value: 4, axis: new THREE.Vector3(0, 0, -1) }
+        ];
+        BASE_UP = {};
+        for (var f = 0; f < FACE_INFO.length; f++) {
+          BASE_UP[FACE_INFO[f].value] = new THREE.Quaternion().setFromUnitVectors(FACE_INFO[f].axis, AX_Y);
+        }
+
+        hemiLight = new THREE.HemisphereLight(0xfff3dc, 0x1c3a28, 0.95);
+        scene.add(hemiLight);
+
+        keyLight = new THREE.DirectionalLight(0xffe9c4, 1.55);
+        keyLight.position.set(-5.4, 9.2, 5.2);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.width = 2048;
+        keyLight.shadow.mapSize.height = 2048;
+        keyLight.shadow.camera.left = -8;
+        keyLight.shadow.camera.right = 8;
+        keyLight.shadow.camera.top = 8;
+        keyLight.shadow.camera.bottom = -8;
+        keyLight.shadow.camera.near = 0.5;
+        keyLight.shadow.camera.far = 30;
+        keyLight.shadow.bias = -0.0006;
+        keyLight.shadow.normalBias = 0.02;
+        keyLight.target.position.set(0, 0, 0.2);
+        scene.add(keyLight);
+        scene.add(keyLight.target);
+
+        var fill = new THREE.DirectionalLight(0xa9c8ff, 0.38);
+        fill.position.set(6, 4, -5);
+        scene.add(fill);
+
+        feltMat = new THREE.MeshStandardMaterial({
+          map: makeFeltTexture(),
+          color: 0x2d6a4f,
+          roughness: 0.96,
+          metalness: 0
+        });
+        var table = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), feltMat);
+        table.rotation.x = -Math.PI / 2;
+        table.receiveShadow = true;
+        scene.add(table);
+
+        dieGeo = buildRoundedBox(1, 1, 1, DIE_SEGMENTS, DIE_RADIUS);
+        faceMatsLight = makeFaceMaterials(false);
+        faceMatsDark = makeFaceMaterials(true);
+
+        buildDiceSet(parseInt(diceCountSelect.value, 10));
+        createMotes();
+        applyRig();
+
+        sceneReady = true;
+        applyThemeVisuals(body.classList.contains('dark-mode'));
+        lastFrame = performance.now();
+        renderer.setAnimationLoop(frame);
+        window.addEventListener('resize', onResize);
+      } catch (err) {
+        sceneReady = false;
+        body.classList.add('no-3d');
+      }
+    }
+
+    /* ---------- Dragging settled dice ---------- */
+
+    function pickDie(clientX, clientY) {
+      if (!sceneReady || rolling || dragDie) return null;
+      pointerNdc.set(
+        (clientX / window.innerWidth) * 2 - 1,
+        -(clientY / window.innerHeight) * 2 + 1
+      );
+      raycaster.setFromCamera(pointerNdc, camera);
+      var found = null;
+      for (var i = 0; i < dice.length; i++) {
+        var die = dice[i];
+        if (die.state !== 'idle' && die.state !== 'settled') continue;
+        var hits = raycaster.intersectObject(die.group, true);
+        if (hits.length && (!found || hits[0].distance < found.distance)) {
+          found = { die: die, distance: hits[0].distance };
+        }
+      }
+      return found ? found.die : null;
+    }
+
+    function onScenePointerDown(e) {
+      if ((e.button !== undefined && e.button !== 0) || dragDie) return;
+      var die = pickDie(e.clientX, e.clientY);
+      if (!die) return;
+      dragDie = die;
+      dragPointerId = e.pointerId;
+      dragPrevState = die.state;
+      die.state = 'drag';
+      dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 1, 0), die.group.position);
+      if (sceneCanvas.setPointerCapture) sceneCanvas.setPointerCapture(e.pointerId);
+      sceneCanvas.style.cursor = 'grabbing';
+      e.preventDefault();
+    }
+
+    function onScenePointerMove(e) {
+      if (dragDie) {
+        if (e.pointerId !== dragPointerId) return;
+        pointerNdc.set(
+          (e.clientX / window.innerWidth) * 2 - 1,
+          -(e.clientY / window.innerHeight) * 2 + 1
+        );
+        raycaster.setFromCamera(pointerNdc, camera);
+        if (raycaster.ray.intersectPlane(dragPlane, dragHit)) {
+          dragDie.group.position.x = clamp(dragHit.x, -XMAX + 0.55, XMAX - 0.55);
+          dragDie.group.position.z = clamp(dragHit.z, ZMIN + 0.55, ZMAX - 0.55);
+        }
+        e.preventDefault();
+        return;
+      }
+      sceneCanvas.style.cursor = pickDie(e.clientX, e.clientY) ? 'grab' : '';
+    }
+
+    function endDieDrag(e) {
+      if (!dragDie) return;
+      if (e && e.pointerId !== undefined && e.pointerId !== dragPointerId) return;
+      dragDie.state = dragPrevState || 'settled';
+      if (dragPointerId !== null && sceneCanvas.hasPointerCapture &&
+          sceneCanvas.hasPointerCapture(dragPointerId)) {
+        sceneCanvas.releasePointerCapture(dragPointerId);
+      }
+      dragDie = null;
+      dragPointerId = null;
+      dragPrevState = null;
+      sceneCanvas.style.cursor = '';
+    }
+
+    sceneCanvas.addEventListener('pointerdown', onScenePointerDown);
+    sceneCanvas.addEventListener('pointermove', onScenePointerMove);
+    sceneCanvas.addEventListener('pointerleave', function () {
+      if (!dragDie) sceneCanvas.style.cursor = '';
+    });
+    window.addEventListener('pointerup', endDieDrag);
+    window.addEventListener('pointercancel', endDieDrag);
+
+    /* ---------- Roll ---------- */
+
+    function rollDice() {
+      if (rolling) return;
+      var count = parseInt(diceCountSelect.value, 10) || 1;
+      endDieDrag();
+
+      if (!sceneReady) {
+        rolling = true;
+        rollButton.disabled = true;
+        hint.classList.add('hide');
+        hideResults();
+        setTimeout(function () {
+          var values = [];
+          for (var i = 0; i < count; i++) values.push(1 + Math.floor(Math.random() * 6));
+          rolling = false;
+          rollButton.disabled = false;
+          showResults(values);
+        }, 450);
+        return;
+      }
+
+      rolling = true;
+      rollButton.disabled = true;
+      rollButton.setAttribute('aria-busy', 'true');
+      hint.classList.add('hide');
+      hideResults();
+      audioContext();
+      var now = performance.now();
+      for (var i = 0; i < dice.length; i++) {
+        var die = dice[i];
+        die.state = 'wait';
+        die.value = null;
+        die.contacts = 0;
+        die.t0 = now + i * 70;
+        die.group.visible = false;
+      }
+    }
+
+    diceCountSelect.addEventListener('change', function () {
+      rolling = false;
+      endDieDrag();
+      rollButton.disabled = false;
+      rollButton.removeAttribute('aria-busy');
+      hideResults();
+      hint.classList.remove('hide');
+      if (sceneReady) buildDiceSet(parseInt(diceCountSelect.value, 10) || 1);
+    });
+
+    rollButton.addEventListener('click', rollDice);
+
+    /* ---------- Shake to roll (mobile) ---------- */
+
+    // ~30% of a typical ±4g accelerometer range (39 m/s²), so casual handling stays quiet
+    var SHAKE_IMPULSE = 11.8;
+    var HINT_SHAKE = 'Pick 1\u20135 dice, then press Roll or shake your device';
+    var HINT_TAP = 'Tap the screen once to enable shake-to-roll';
+    var HINT_BLOCKED = 'Shake-to-roll is blocked in this browser \u2014 use the Roll button';
+    var HINT_UNAVAILABLE = 'Shake-to-roll isn\u2019t available in this browser \u2014 use the Roll button';
+    var SHAKE_HITS = [];
+    var shakeReadyAt = 0;
+    var motionListening = false;
+    var motionRequested = false;
+    var motionPrev = null;
+    var motionSeen = false;
+    var motionWatchdog = null;
+    var touchCapable = (navigator.maxTouchPoints || 0) > 0 ||
+      !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+    function setHint(text) {
+      hint.textContent = text;
+    }
+
+    function shakeImpulse(e) {
+      var fallback = 0;
+      var acc = e.accelerationIncludingGravity;
+      if (acc && typeof acc.x === 'number' && isFinite(acc.x)) {
+        if (motionPrev) {
+          var dx = acc.x - motionPrev.x, dy = acc.y - motionPrev.y, dz = acc.z - motionPrev.z;
+          fallback = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        }
+        motionPrev = { x: acc.x, y: acc.y, z: acc.z };
+      }
+      var lin = e.acceleration;
+      if (lin && typeof lin.x === 'number' && isFinite(lin.x)) {
+        var m = Math.sqrt(lin.x * lin.x + lin.y * lin.y + lin.z * lin.z);
+        if (m > 0.5) return m;
+      }
+      return fallback;
+    }
+
+    function onDeviceMotion(e) {
+      if (!motionSeen) {
+        motionSeen = true;
+        if (motionWatchdog) {
+          clearTimeout(motionWatchdog);
+          motionWatchdog = null;
+        }
+        if (touchCapable) setHint(HINT_SHAKE);
+      }
+      var now = performance.now();
+      var impulse = shakeImpulse(e);
+      if (impulse < SHAKE_IMPULSE) return;
+      SHAKE_HITS.push(now);
+      while (SHAKE_HITS.length && now - SHAKE_HITS[0] > 900) SHAKE_HITS.shift();
+      var strong = impulse >= SHAKE_IMPULSE * 1.8;
+      if (!strong && SHAKE_HITS.length < 2) return;
+      if (rolling || now < shakeReadyAt) return;
+      SHAKE_HITS.length = 0;
+      shakeReadyAt = now + 2000;
+      rollDice();
+    }
+
+    function listenForShakes() {
+      if (motionListening || !window.DeviceMotionEvent) return;
+      motionListening = true;
+      motionSeen = false;
+      window.addEventListener('devicemotion', onDeviceMotion, { passive: true });
+      if (!touchCapable) return;
+      setHint(HINT_SHAKE);
+      // Some iOS browsers report "granted" but never deliver sensor data
+      motionWatchdog = setTimeout(function () {
+        motionWatchdog = null;
+        if (motionSeen || document.visibilityState !== 'visible') return;
+        setHint(HINT_UNAVAILABLE);
+        motionListening = false;
+        window.removeEventListener('devicemotion', onDeviceMotion);
+      }, 4000);
+    }
+
+    function requestMotionAccess() {
+      if (motionRequested || motionListening || !window.DeviceMotionEvent) return;
+      motionRequested = true;
+      if (typeof DeviceMotionEvent.requestPermission === 'function') {
+        DeviceMotionEvent.requestPermission().then(function (state) {
+          if (state === 'granted') listenForShakes();
+          else if (touchCapable) setHint(HINT_BLOCKED);
+        }).catch(function () {
+          // WebKit rejects calls made outside a user gesture; retry on the next tap
+          motionRequested = false;
+        });
+      } else {
+        listenForShakes();
+      }
+    }
+
+    if (window.DeviceMotionEvent) {
+      var gestureEvents = ['pointerdown', 'touchend', 'click', 'keydown'];
+      for (var g = 0; g < gestureEvents.length; g++) {
+        window.addEventListener(gestureEvents[g], requestMotionAccess, { passive: true });
+      }
+      if (touchCapable && typeof DeviceMotionEvent.requestPermission === 'function') {
+        // iOS only shows the motion prompt after a real user gesture
+        setHint(HINT_TAP);
+      } else {
+        requestMotionAccess();
+      }
+    }
+
+    if (!reduceMotion) {
+      window.addEventListener('pointermove', function (e) {
+        pointerTX = clamp((e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2, -1, 1);
+        pointerTY = clamp((0.5 - e.clientY / Math.max(1, window.innerHeight)) * 2, -1, 1);
+      }, { passive: true });
+    }
+
+    initScene();
+    if (!sceneReady) body.classList.add('no-3d');
+  })();
+  </script>
+</body>
+</html>

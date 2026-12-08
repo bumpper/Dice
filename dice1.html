@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="SHORTCUT ICON" href="favicon.ico" />
+    <title>Dice Roll Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        #diceContainer {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            height: 300px;
+            margin: 20px 0;
+        }
+        .dice {
+            width: 100px;
+            height: 100px;
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/1/1b/Dice-1-b.svg');
+            background-size: cover;
+            position: relative;
+        }
+        .rolling {
+            animation: roll 2s linear;
+        }
+        @keyframes roll {
+            0% { transform: translateY(0) rotateX(0) rotateY(0); }
+            25% { transform: translateY(-100px) rotateX(180deg) rotateY(180deg); }
+            50% { transform: translateY(0) rotateX(360deg) rotateY(360deg); }
+            75% { transform: translateY(-50px) rotateX(540deg) rotateY(540deg); }
+            100% { transform: translateY(0) rotateX(720deg) rotateY(720deg); }
+        }
+    </style>
+</head>
+<body>
+    <div>
+        <label for="diceCount">Number of dice:</label>
+        <select id="diceCount">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+        </select>
+    </div></p>
+    <button id="rollButton">Roll Dice</button>
+    <div id="diceContainer"></div>
+    <div>Total: <span id="total">0</span></div>
+
+    <script>
+        const diceCount = document.getElementById('diceCount');
+        const rollButton = document.getElementById('rollButton');
+        const diceContainer = document.getElementById('diceContainer');
+        const totalSpan = document.getElementById('total');
+
+        rollButton.addEventListener('click', rollDice);
+
+        function createDice(number) {
+            diceContainer.innerHTML = '';
+            for (let i = 0; i < number; i++) {
+                const dice = document.createElement('div');
+                dice.classList.add('dice');
+                diceContainer.appendChild(dice);
+            }
+        }
+
+        function rollDice() {
+            const dices = document.querySelectorAll('.dice');
+            let total = 0;
+
+            dices.forEach(dice => {
+                dice.classList.add('rolling');
+                const randomNumber = Math.floor(Math.random() * 6) + 1;
+                setTimeout(() => {
+                    dice.style.backgroundImage = `url('https://upload.wikimedia.org/wikipedia/commons/${randomNumber - 1}/1b/Dice-${randomNumber}-b.svg')`;
+                    dice.classList.remove('rolling');
+                    total += randomNumber;
+                    totalSpan.textContent = total;
+                }, 2000);
+            });
+        }
+
+        diceCount.addEventListener('change', () => {
+            createDice(diceCount.value);
+        });
+
+        // Initialize with one dice
+        createDice(1);
+    </script>
+</body>
+</html>
